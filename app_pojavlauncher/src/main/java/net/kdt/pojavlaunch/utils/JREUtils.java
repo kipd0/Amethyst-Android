@@ -15,6 +15,7 @@ import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_ZINK_PREFER_SYS
 
 import android.app.*;
 import android.content.*;
+import android.media.AudioManager;
 import android.os.Build;
 import android.system.*;
 import android.util.*;
@@ -416,7 +417,34 @@ public class JREUtils {
         chdir(gameDirectory == null ? Tools.DIR_GAME_NEW : gameDirectory.getAbsolutePath());
         userArgs.add(0,"java"); //argv[0] is the program name according to C standard.
 
-        final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
+        AudioManager audioManager = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
+        int previousMode = AudioManager.MODE_NORMAL;
+        boolean restoreAudioMode = false;
+        if (audioManager != null && activity.checkCallingOrSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            previousMode = audioManager.getMode();
+            if (previousMode == AudioManager.MODE_NORMAL) {
+                try {
+                    audioManager.setMode(AudioManager.MODE_IN_COMMUNICATION);
+                    restoreAudioMode = true;
+                } catch (RuntimeException e) {
+                    Log.w("JREUtils", "Failed to set communication audio mode", e);
+                }
+            }
+        }
+
+        final int exitCode;
+        try {
+            exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
+        } finally {
+            if (restoreAudioMode && audioManager.getMode() == AudioManager.MODE_IN_COMMUNICATION) {
+                try {
+                    audioManager.setMode(previousMode);
+                } catch (RuntimeException e) {
+                    Log.w("JREUtils", "Failed to restore audio mode", e);
+                }
+            }
+        }
         Logger.appendToLog("Java Exit code: " + exitCode);
         if (exitCode != 0) {
             LifecycleAwareAlertDialog.DialogCreator dialogCreator = (dialog, builder)->
