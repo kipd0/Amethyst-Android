@@ -271,7 +271,9 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         }
         TouchControllerUtils.processTouchEvent(e, this);
         if (mIngameProcessor == null || mInGUIProcessor == null) return true;
-        if (LauncherPreferences.PREF_DISABLE_DIRECT_TOUCH) {
+        boolean virtualMouseActive = mCurrentTouchProcessor == mInGUIProcessor
+                && !CallbackBridge.isGrabbing() && mInGUIProcessor.touchpadDisplayed();
+        if (LauncherPreferences.PREF_DISABLE_DIRECT_TOUCH && !virtualMouseActive) {
             if (!mDirectTouchBlocked) mCurrentTouchProcessor.cancelPendingActions();
             mDirectTouchBlocked = true;
             return true;

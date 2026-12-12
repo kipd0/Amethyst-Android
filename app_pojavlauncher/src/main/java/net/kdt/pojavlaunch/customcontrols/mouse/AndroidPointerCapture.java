@@ -60,6 +60,7 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
     // It's only here so the side-dialog changes it live
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, @Nullable String key) {
+        if (key != null && !"always_grab_mouse".equals(key)) return;
         if (sharedPreferences.getBoolean("always_grab_mouse", true)){
             enableTouchpadIfNecessary();
         } else mTouchpad.disable();

@@ -80,7 +80,7 @@ public class InGUIEventProcessor implements TouchEventProcessor {
         return true;
     }
 
-    private boolean touchpadDisplayed() {
+    public boolean touchpadDisplayed() {
         return mTouchpad != null && mTouchpad.getDisplayState();
     }
 
