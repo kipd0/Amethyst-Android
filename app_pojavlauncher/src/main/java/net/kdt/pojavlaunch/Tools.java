@@ -1173,14 +1173,17 @@ public final class Tools {
             String[] libraryVersionArray = libraryVersion.split("\\.");
             if (libItem.name.startsWith("net.java.dev.jna:jna:")) {
                 // Special handling for LabyMod 1.8.9, Forge 1.12.2(?) and oshi
-                // we have libjnidispatch 5.13.0 in jniLibs directory
-                if (Integer.parseInt(libraryVersionArray[0]) >= 5 && Integer.parseInt(libraryVersionArray[1]) >= 13) continue;
-                Log.d(APP_NAME, "Library " + libItem.name + " has been changed to version 5.13.0");
+                // The downloader extracts the matching Android AAR. JNA 5.15 ships
+                // the 7.0.2 native interface required by MCSR Ranked 6.1.1.
+                int major = Integer.parseInt(libraryVersionArray[0]);
+                if (major > 5 || (major == 5 && Integer.parseInt(libraryVersionArray[1]) >= 15)) continue;
+                Log.d(APP_NAME, "Library " + libItem.name + " has been changed to version 5.15.0");
                 createLibraryInfo(libItem);
-                libItem.name = "net.java.dev.jna:jna:5.13.0";
-                libItem.downloads.artifact.path = "net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar";
-                libItem.downloads.artifact.sha1 = "1200e7ebeedbe0d10062093f32925a912020e747";
-                libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar";
+                libItem.name = "net.java.dev.jna:jna:5.15.0";
+                libItem.downloads.artifact.path = "net/java/dev/jna/jna/5.15.0/jna-5.15.0.jar";
+                libItem.downloads.artifact.sha1 = "01ee1d80ff44f08280188f7c0e740d57207841ac";
+                libItem.downloads.artifact.size = 2001532;
+                libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.15.0/jna-5.15.0.jar";
             } else if (libItem.name.startsWith("com.github.oshi:oshi-core:")) {
                 //if (Integer.parseInt(version[0]) >= 6 && Integer.parseInt(version[1]) >= 3) return;
                 // FIXME: ensure compatibility
