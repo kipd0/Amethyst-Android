@@ -168,6 +168,8 @@
     <string name="mcl_gamepad_SDL">Enable SDL controller backend</string>
     <string name="mcl_gamepad_SDL_subtitle">Enables SDL controller backend. Has better mod support. Falls back to GLFW if not used.</string>
     <string name="mcl_disable_gestures">Disable gestures</string>
+    <string name="mcl_disable_direct_touch">Disable direct touch</string>
+    <string name="mcl_disable_direct_touch_subtitle">Disables direct game screen touches while keeping on-screen controls and external input enabled.</string>
     <string name="mcl_disable_gestures_subtitle">Disables gestures, such as hold to break block, and tap to place a block.</string>
     <string name="mcl_disable_swap_hand">Disable double tap to swap hands</string>
     <string name="mcl_disable_swap_hand_subtitle">Disables double tapping on the hotbar item to swap it in the second hand.</string>

@@ -164,6 +164,15 @@
         app:layout_constraintTop_toBottomOf="@id/editMouseSpeed_seekbar"
         tools:ignore="UseSwitchCompatOrMaterialXml" />
 
+    <Switch
+        android:id="@+id/checkboxDirectTouch"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_36sdp"
+        android:text="@string/mcl_disable_direct_touch"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/checkboxGesture"
+        tools:ignore="UseSwitchCompatOrMaterialXml" />
+
     <!-- gesture settings -->
     <TextView
         android:id="@+id/editGestureDelay_textView"
@@ -175,7 +184,7 @@
         android:text="@string/mcl_setting_title_longpresstrigger"
 
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/checkboxGesture" />
+        app:layout_constraintTop_toBottomOf="@id/checkboxDirectTouch" />
 
     <com.kdt.CustomSeekbar
         android:id="@+id/editGestureDelay_seekbar"

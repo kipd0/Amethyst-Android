@@ -37,6 +37,7 @@ public class HotbarView extends View implements MCOptionUtils.MCOptionListener, 
 
     private int mWidth;
     private int mLastIndex = -1;
+    private boolean mDirectTouchBlocked;
     private int mGuiScale;
 
     public HotbarView(Context context) {
@@ -105,6 +106,17 @@ public class HotbarView extends View implements MCOptionUtils.MCOptionListener, 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if(!CallbackBridge.isGrabbing()) return false;
+        if (LauncherPreferences.PREF_DISABLE_DIRECT_TOUCH) {
+            mDropGesture.cancel();
+            mDoubleTapDetector.resetTapDetectionState();
+            mLastIndex = -1;
+            mDirectTouchBlocked = true;
+            return true;
+        }
+        if (mDirectTouchBlocked) {
+            if (event.getActionMasked() != MotionEvent.ACTION_DOWN) return true;
+            mDirectTouchBlocked = false;
+        }
         boolean hasDoubleTapped = mDoubleTapDetector.onTouchEvent(event);
 
         // Check if we need to cancel the drop event

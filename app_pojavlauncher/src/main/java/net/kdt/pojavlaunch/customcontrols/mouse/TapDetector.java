@@ -108,7 +108,7 @@ public class TapDetector {
     /**
      * Reset the double tap values.
      */
-   private void resetTapDetectionState(){
+   void resetTapDetectionState(){
        mCurrentTapNumber = 0;
        mLastEventTime = 0;
        mLastX = 9999;
