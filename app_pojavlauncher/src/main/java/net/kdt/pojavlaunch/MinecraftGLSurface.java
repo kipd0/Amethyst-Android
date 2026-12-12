@@ -91,7 +91,6 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     private final InGameEventProcessor mIngameProcessor = new InGameEventProcessor(mSensitivityFactor);
     private final InGUIEventProcessor mInGUIProcessor = new InGUIEventProcessor();
     private TouchEventProcessor mCurrentTouchProcessor = mInGUIProcessor;
-    private boolean mDirectTouchBlocked;
     private AndroidPointerCapture mPointerCapture;
     private boolean mLastGrabState = false;
     public static boolean sdlEnabled = false;
@@ -271,17 +270,6 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         }
         TouchControllerUtils.processTouchEvent(e, this);
         if (mIngameProcessor == null || mInGUIProcessor == null) return true;
-        boolean virtualMouseActive = mCurrentTouchProcessor == mInGUIProcessor
-                && !CallbackBridge.isGrabbing() && mInGUIProcessor.touchpadDisplayed();
-        if (LauncherPreferences.PREF_DISABLE_DIRECT_TOUCH && !virtualMouseActive) {
-            if (!mDirectTouchBlocked) mCurrentTouchProcessor.cancelPendingActions();
-            mDirectTouchBlocked = true;
-            return true;
-        }
-        if (mDirectTouchBlocked) {
-            if (e.getActionMasked() != MotionEvent.ACTION_DOWN) return true;
-            mDirectTouchBlocked = false;
-        }
         return mCurrentTouchProcessor.processTouchEvent(e);
     }
 

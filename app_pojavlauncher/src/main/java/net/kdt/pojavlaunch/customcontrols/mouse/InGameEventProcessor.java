@@ -55,7 +55,6 @@ public class InGameEventProcessor implements TouchEventProcessor {
 
     @Override
     public void cancelPendingActions() {
-        mTracker.cancelTracking();
         cancelGestures(true);
     }
 

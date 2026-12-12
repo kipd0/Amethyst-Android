@@ -1,7 +1,6 @@
 package net.kdt.pojavlaunch.prefs;
 
 import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_DISABLE_GESTURES;
-import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_DISABLE_DIRECT_TOUCH;
 import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_ENABLE_GYRO;
 import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_GYRO_INVERT_X;
 import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_GYRO_INVERT_Y;
@@ -34,11 +33,11 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
     private SharedPreferences.Editor mEditor;
     @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private Switch mGyroSwitch, mGyroXSwitch, mGyroYSwitch, mGestureSwitch, mDirectTouchSwitch, mMouseGrabSwitch, mKeyboardPanningSwitch;
+    private Switch mGyroSwitch, mGyroXSwitch, mGyroYSwitch, mGestureSwitch, mMouseGrabSwitch, mKeyboardPanningSwitch;
     private CustomSeekbar mGyroSensitivityBar, mMouseSpeedBar, mGestureDelayBar, mResolutionBar;
     private TextView mGyroSensitivityText, mGyroSensitivityDisplayText, mMouseSpeedText, mGestureDelayText, mGestureDelayDisplayText, mResolutionText;
 
-    private boolean mOriginalGyroEnabled, mOriginalGyroXEnabled, mOriginalGyroYEnabled, mOriginalGestureDisabled, mOriginalDirectTouchDisabled, mOriginalMouseGrab, mOriginalKeyboardPanning;
+    private boolean mOriginalGyroEnabled, mOriginalGyroXEnabled, mOriginalGyroYEnabled, mOriginalGestureDisabled, mOriginalMouseGrab, mOriginalKeyboardPanning;
     private float mOriginalGyroSensitivity, mOriginalMouseSpeed, mOriginalResolution;
     private int mOriginalGestureDelay;
 
@@ -68,7 +67,6 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mGyroXSwitch = mDialogContent.findViewById(R.id.checkboxGyroX);
         mGyroYSwitch = mDialogContent.findViewById(R.id.checkboxGyroY);
         mGestureSwitch = mDialogContent.findViewById(R.id.checkboxGesture);
-        mDirectTouchSwitch = mDialogContent.findViewById(R.id.checkboxDirectTouch);
         mMouseGrabSwitch = mDialogContent.findViewById(R.id.always_grab_mouse_side_dialog);
         mKeyboardPanningSwitch = mDialogContent.findViewById(R.id.checkboxKeyboardPanning);
 
@@ -92,7 +90,6 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mOriginalGyroXEnabled = PREF_GYRO_INVERT_X;
         mOriginalGyroYEnabled = PREF_GYRO_INVERT_Y;
         mOriginalGestureDisabled = PREF_DISABLE_GESTURES;
-        mOriginalDirectTouchDisabled = PREF_DISABLE_DIRECT_TOUCH;
         mOriginalMouseGrab = PREF_MOUSE_GRAB_FORCE;
         mOriginalKeyboardPanning = PREF_KEYBOARD_PANNING;
 
@@ -105,7 +102,6 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mGyroXSwitch.setChecked(mOriginalGyroXEnabled);
         mGyroYSwitch.setChecked(mOriginalGyroYEnabled);
         mGestureSwitch.setChecked(mOriginalGestureDisabled);
-        mDirectTouchSwitch.setChecked(mOriginalDirectTouchDisabled);
         mMouseGrabSwitch.setChecked(mOriginalMouseGrab);
         mKeyboardPanningSwitch.setChecked(mOriginalKeyboardPanning);
 
@@ -132,11 +128,6 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
             PREF_DISABLE_GESTURES = isChecked;
             updateGestureVisibility(isChecked);
             mEditor.putBoolean("disableGestures", isChecked);
-        });
-
-        mDirectTouchSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            PREF_DISABLE_DIRECT_TOUCH = isChecked;
-            mEditor.putBoolean("disableDirectTouch", isChecked);
         });
 
         mMouseGrabSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -234,7 +225,6 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mGyroXSwitch.setOnCheckedChangeListener(null);
         mGyroYSwitch.setOnCheckedChangeListener(null);
         mGestureSwitch.setOnCheckedChangeListener(null);
-        mDirectTouchSwitch.setOnCheckedChangeListener(null);
         mMouseGrabSwitch.setOnCheckedChangeListener(null);
         mKeyboardPanningSwitch.setOnCheckedChangeListener(null);
 
@@ -260,7 +250,6 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
             PREF_GYRO_INVERT_X = mOriginalGyroXEnabled;
             PREF_GYRO_INVERT_Y = mOriginalGyroYEnabled;
             PREF_DISABLE_GESTURES = mOriginalGestureDisabled;
-            PREF_DISABLE_DIRECT_TOUCH = mOriginalDirectTouchDisabled;
             PREF_MOUSE_GRAB_FORCE = mOriginalMouseGrab;
             PREF_KEYBOARD_PANNING = mOriginalKeyboardPanning;
 

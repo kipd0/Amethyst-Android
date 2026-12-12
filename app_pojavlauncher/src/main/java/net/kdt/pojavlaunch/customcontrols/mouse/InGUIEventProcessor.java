@@ -80,7 +80,7 @@ public class InGUIEventProcessor implements TouchEventProcessor {
         return true;
     }
 
-    public boolean touchpadDisplayed() {
+    private boolean touchpadDisplayed() {
         return mTouchpad != null && mTouchpad.getDisplayState();
     }
 
@@ -118,9 +118,6 @@ public class InGUIEventProcessor implements TouchEventProcessor {
     @Override
     public void cancelPendingActions() {
         mScroller.resetScrollOvershoot();
-        mTracker.cancelTracking();
-        mSingleTapDetector.resetTapDetectionState();
-        resetGesture();
-        if (mIsMouseDown) disableMouse();
+        disableMouse();
     }
 }
