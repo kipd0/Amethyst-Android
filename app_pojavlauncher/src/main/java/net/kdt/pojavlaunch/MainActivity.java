@@ -219,6 +219,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         setContentView(resId);
         bindValues();
         mControlLayout.setMenuListener(this);
+        if (LauncherPreferences.PREF_HIDE_CONTROLS_FROM_RECORDINGS && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            mControlLayout.enableRecordingLayer(navDrawer, loggerView);
+        }
 
         mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);

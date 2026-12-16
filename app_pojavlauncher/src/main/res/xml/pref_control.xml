@@ -45,6 +45,12 @@
     <PreferenceCategory
         android:title="@string/preference_category_buttons">
 
+        <androidx.preference.SwitchPreferenceCompat
+            android:key="hideControlsFromRecordings"
+            android:defaultValue="false"
+            android:title="@string/hide_controls_recording_title"
+            android:summary="@string/hide_controls_recording_summary" />
+
         <net.kdt.pojavlaunch.prefs.CustomSeekBarPreference
             android:key="buttonscale"
             android:title="@string/mcl_setting_title_buttonscale"

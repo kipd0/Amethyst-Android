@@ -4,6 +4,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/side_dialog"
     android:layout_width="@dimen/_280sdp"
     android:layout_marginVertical="@dimen/padding_heavy"
     android:orientation="vertical"

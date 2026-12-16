@@ -2,8 +2,10 @@ package net.kdt.pojavlaunch.prefs.screens;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 
+import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 
 import net.kdt.pojavlaunch.R;
@@ -29,6 +31,12 @@ public class LauncherPreferenceControlFragment extends LauncherPreferenceFragmen
 
         //Triggers a write for some reason which resets the value
         addPreferencesFromResource(R.xml.pref_control);
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            Preference recording = requirePreference(LauncherPreferences.PREF_KEY_HIDE_CONTROLS_FROM_RECORDINGS);
+            recording.setEnabled(false);
+            recording.setSummary(R.string.hide_controls_recording_unsupported);
+        }
 
         CustomSeekBarPreference seek2 = requirePreference("timeLongPressTrigger",
                 CustomSeekBarPreference.class);

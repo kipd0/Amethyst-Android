@@ -7,6 +7,7 @@ import static org.lwjgl.glfw.CallbackBridge.isGrabbing;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -17,6 +18,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 
 import com.google.gson.JsonSyntaxException;
@@ -33,7 +35,9 @@ import net.kdt.pojavlaunch.customcontrols.buttons.ControlJoystick;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlSubButton;
 import net.kdt.pojavlaunch.customcontrols.handleview.ActionRow;
 import net.kdt.pojavlaunch.customcontrols.handleview.ControlHandleView;
+import net.kdt.pojavlaunch.customcontrols.handleview.DrawerPullButton;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
+import net.kdt.pojavlaunch.customcontrols.mouse.Touchpad;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import java.io.File;
@@ -52,6 +56,7 @@ public class ControlLayout extends FrameLayout {
 	private boolean mModifiable = false;
 	private boolean mIsModified;
 	private boolean mControlVisible = false;
+	private RecordingControlLayer mRecordingLayer;
 
 	private EditControlSideDialog mControlDialog = null;
 	private ControlHandleView mHandleView;
@@ -67,6 +72,71 @@ public class ControlLayout extends FrameLayout {
 		super(ctx, attrs);
 	}
 
+	@RequiresApi(Build.VERSION_CODES.S)
+	public void enableRecordingLayer(View drawer, View logger) {
+		if (mRecordingLayer != null) return;
+		mRecordingLayer = new RecordingControlLayer(this, drawer, logger);
+		if (isAttachedToWindow()) getViewTreeObserver().addOnPreDrawListener(mRecordingLayer);
+	}
+
+	@Override
+	protected void onAttachedToWindow() {
+		super.onAttachedToWindow();
+		if (mRecordingLayer != null) getViewTreeObserver().addOnPreDrawListener(mRecordingLayer);
+	}
+
+	private static boolean isTouchControl(View child) {
+		return child instanceof ControlInterface || child instanceof DrawerPullButton || child instanceof Touchpad;
+	}
+
+	@Override
+	protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+		if (mRecordingLayer != null && mRecordingLayer.isActive() && isTouchControl(child)) {
+			return false;
+		}
+		return super.drawChild(canvas, child, drawingTime);
+	}
+
+	// Use the original children, transforms and opacity. No second input hierarchy or event forwarding.
+	@RequiresApi(Build.VERSION_CODES.S)
+	void drawTouchControls(Canvas canvas) {
+		long drawingTime = getDrawingTime();
+		canvas.enableZ();
+		for (int i = 0; i < getChildCount(); i++) {
+			View child = getChildAt(i);
+			if (isTouchControl(child) && child.getVisibility() == VISIBLE) {
+				super.drawChild(canvas, child, drawingTime);
+			}
+		}
+		canvas.disableZ();
+	}
+
+	@Override
+	public void onDescendantInvalidated(View child, View target) {
+		if (mRecordingLayer != null && isTouchControl(child)) mRecordingLayer.markDirty();
+		super.onDescendantInvalidated(child, target);
+	}
+
+	@Override
+	protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+		super.onLayout(changed, left, top, right, bottom);
+		if (mRecordingLayer != null) mRecordingLayer.onLayout();
+	}
+
+	@Override
+	protected void onWindowVisibilityChanged(int visibility) {
+		super.onWindowVisibilityChanged(visibility);
+		if (mRecordingLayer != null && visibility != VISIBLE) mRecordingLayer.release();
+	}
+
+	@Override
+	protected void onDetachedFromWindow() {
+		if (mRecordingLayer != null) {
+			getViewTreeObserver().removeOnPreDrawListener(mRecordingLayer);
+			mRecordingLayer.release();
+		}
+		super.onDetachedFromWindow();
+	}
 
 	public void loadLayout(String jsonPath) throws IOException, JsonSyntaxException {
 		CustomControls layout = LayoutConverter.loadAndConvertIfNecessary(jsonPath);
@@ -257,6 +327,7 @@ public class ControlLayout extends FrameLayout {
 	}
 
 	public void setModifiable(boolean isModifiable) {
+		if (isModifiable && mRecordingLayer != null) mRecordingLayer.release();
 		if(!isModifiable && mModifiable){
 			removeEditWindow();
 		}
