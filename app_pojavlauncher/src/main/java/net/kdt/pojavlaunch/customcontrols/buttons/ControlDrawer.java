@@ -9,6 +9,7 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
 
 import java.util.ArrayList;
@@ -54,6 +55,16 @@ public class ControlDrawer extends ControlButton {
         int visibility = areButtonsVisible ? VISIBLE : GONE;
         for(ControlButton button : buttons){
             button.getControlView().setVisibility(visibility);
+        }
+        refreshLinkedJoysticks();
+    }
+
+    private void refreshLinkedJoysticks() {
+        if (drawerData.drawerId == null) return;
+        for (ControlInterface control : parentLayout.getButtonChildren()) {
+            if (control instanceof ControlJoystick && ((ControlJoystick) control).isLinkedTo(this)) {
+                ((ControlJoystick) control).refreshVisibility();
+            }
         }
     }
 
@@ -129,6 +140,7 @@ public class ControlDrawer extends ControlButton {
     public void setVisible(boolean isVisible) {
         int visibility = isVisible ? VISIBLE : GONE;
         setVisibility(visibility);
+        refreshLinkedJoysticks();
         if(visibility == GONE || areButtonsVisible) {
             for(ControlSubButton button : buttons){
                 button.getControlView().setVisibility(isVisible ? VISIBLE : (!mProperties.isHideable && getVisibility() == GONE) ? VISIBLE : View.GONE);
@@ -202,6 +214,11 @@ public class ControlDrawer extends ControlButton {
             layout.removeView(subButton);
         }
 
+        if (drawerData.drawerId != null) {
+            for (ControlJoystickData joystick : layout.getLayout().mJoystickDataList) {
+                if (drawerData.drawerId.equals(joystick.linkedDrawerId)) joystick.linkedDrawerId = null;
+            }
+        }
         layout.getLayout().mDrawerDataList.remove(getDrawerData());
         layout.removeView(this);
     }

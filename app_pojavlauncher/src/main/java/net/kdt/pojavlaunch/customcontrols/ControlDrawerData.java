@@ -16,6 +16,13 @@ public class ControlDrawerData {
     public final ArrayList<ControlData> buttonProperties;
     public final ControlData properties;
     public Orientation orientation;
+    // Assigned only on first link. A copied drawer must get its own identity.
+    public String drawerId;
+
+    public String ensureDrawerId() {
+        if (drawerId == null) drawerId = java.util.UUID.randomUUID().toString();
+        return drawerId;
+    }
 
     @androidx.annotation.Keep
     public enum Orientation {

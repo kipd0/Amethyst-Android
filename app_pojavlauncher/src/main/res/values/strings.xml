@@ -141,6 +141,8 @@
 
     <string name="customctrl_mapping">Mapping</string>
     <string name="customctrl_orientation">Orientation</string>
+    <string name="customctrl_linked_drawer">Linked drawer</string>
+    <string name="customctrl_no_drawer">None</string>
     <string name="customctrl_background_color">Background color</string>
     <string name="customctrl_corner_radius">Corner radius</string>
     <string name="customctrl_stroke_width">Stroke width</string>

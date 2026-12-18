@@ -194,7 +194,10 @@ public class ControlLayout extends FrameLayout {
 
 		setModified(sanitizedModified);
 		mButtons = null;
-		getButtonChildren(); // Force refresh
+		// Joysticks are inflated before drawers, so resolve visibility only now.
+		for (ControlInterface control : getButtonChildren()) {
+			if (control instanceof ControlJoystick) ((ControlJoystick) control).refreshVisibility();
+		}
 	} // loadLayout
 
 	//CONTROL BUTTON
@@ -331,7 +334,14 @@ public class ControlLayout extends FrameLayout {
 		if(!isModifiable && mModifiable){
 			removeEditWindow();
 		}
+		boolean leavingEditor = mModifiable && !isModifiable;
 		mModifiable = isModifiable;
+		if (leavingEditor) {
+			mButtons = null;
+			for (ControlInterface control : getButtonChildren()) {
+				if (control instanceof ControlJoystick) control.onGrabState(isGrabbing());
+			}
+		}
 		if(isModifiable){
 			// In edit mode, all controls have to be shown
 			for(ControlInterface button : getButtonChildren()){

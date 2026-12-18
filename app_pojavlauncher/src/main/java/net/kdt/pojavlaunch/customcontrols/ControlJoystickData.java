@@ -1,6 +1,10 @@
 package net.kdt.pojavlaunch.customcontrols;
 
+@androidx.annotation.Keep
 public class ControlJoystickData extends ControlData {
+
+    // Null for independent joysticks and layouts saved before drawer linking.
+    public String linkedDrawerId;
 
     /* Whether the joystick can stay forward */
     public boolean forwardLock = false;
@@ -16,6 +20,7 @@ public class ControlJoystickData extends ControlData {
 
     public ControlJoystickData(ControlJoystickData properties) {
         super(properties);
+        linkedDrawerId = properties.linkedDrawerId;
         forwardLock = properties.forwardLock;
         absolute = properties.absolute;
     }

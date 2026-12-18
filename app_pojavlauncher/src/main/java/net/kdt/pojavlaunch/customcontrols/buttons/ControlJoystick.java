@@ -35,6 +35,8 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
     private final int[] mDirectionBackward = new int[]{LwjglGlfwKeycode.GLFW_KEY_S};
     private final int[] mDirectionLeft = new int[]{LwjglGlfwKeycode.GLFW_KEY_A};
     private ControlJoystickData mControlData;
+    private boolean mRequestedVisible = true;
+    private boolean mForwardLockHeld;
     private int mLastDirectionInt = GamepadJoystick.DIRECTION_NONE;
     private int mCurrentDirectionInt = GamepadJoystick.DIRECTION_NONE;
     public ControlJoystick(ControlLayout parent, ControlJoystickData data) {
@@ -60,6 +62,7 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
         setOnMoveListener(new OnMoveListener() {
             @Override
             public void onMove(int angle, int strength) {
+                if (getVisibility() != VISIBLE) return;
                 mLastDirectionInt = mCurrentDirectionInt;
                 mCurrentDirectionInt = getDirectionInt(angle, strength);
 
@@ -71,9 +74,51 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
 
             @Override
             public void onForwardLock(boolean isLocked) {
+                if (getVisibility() != VISIBLE) return;
+                mForwardLockHeld = isLocked;
                 sendInput(mDirectionForwardLock, isLocked);
             }
         });
+    }
+
+    boolean isLinkedTo(ControlDrawer drawer) {
+        String id = mControlData.linkedDrawerId;
+        return id != null && id.equals(drawer.drawerData.drawerId);
+    }
+
+    @Override
+    public void setVisible(boolean visible) {
+        mRequestedVisible = visible;
+        refreshVisibility();
+    }
+
+    public void refreshVisibility() {
+        ControlLayout layout = getControlLayoutParent();
+        if (layout == null) return;
+        boolean visible = mRequestedVisible;
+        if (layout.getModifiable()) {
+            visible = true;
+        } else if (visible && mControlData.linkedDrawerId != null) {
+            // Missing drawers leave the joystick usable, as in an older layout.
+            for (ControlInterface control : layout.getButtonChildren()) {
+                if (!(control instanceof ControlDrawer)) continue;
+                ControlDrawer drawer = (ControlDrawer) control;
+                if (isLinkedTo(drawer)) {
+                    visible = drawer.areButtonsVisible && drawer.getVisibility() == VISIBLE;
+                    break;
+                }
+            }
+        }
+        setVisibility(visible ? VISIBLE : GONE);
+        if (!visible) {
+            // Closing a drawer mid-gesture must not leave movement keys held.
+            sendDirectionalKeycode(mCurrentDirectionInt, false);
+            mCurrentDirectionInt = DIRECTION_NONE;
+            if (mForwardLockHeld) {
+                sendInput(mDirectionForwardLock, false);
+                mForwardLockHeld = false;
+            }
+        }
     }
 
     @Override
