@@ -37,6 +37,26 @@ public class ControlButton extends TextView implements ControlInterface {
     /* Cache value from the ControlData radius for drawing purposes */
     private float mComputedRadius;
 
+    protected boolean mRequestedVisible = true;
+
+    @Override
+    public void setVisible(boolean visible) {
+        mRequestedVisible = visible || !mProperties.isHideable;
+        refreshVisibility();
+    }
+
+    public void refreshVisibility() {
+        // Keep the global controls toggle reachable even after hiding the entire UI.
+        boolean restoreControls = !mControlLayout.areControlVisible()
+                && mProperties.containsKeycode(ControlData.SPECIALBTN_TOGGLECTRL);
+        boolean visible = mControlLayout.getModifiable() || restoreControls
+                || (mRequestedVisible && mControlLayout.isDrawerOpen(mProperties.linkedDrawerId));
+        setVisibility(visible ? VISIBLE : GONE);
+        if (!visible && isActivated() && !mProperties.isToggle && mProperties.linkedDrawerId != null) {
+            sendKeyPresses(false);
+        }
+    }
+
     protected boolean mIsToggled = false;
     protected boolean mIsPointerOutOfBounds = false;
 
@@ -164,7 +184,7 @@ public class ControlButton extends TextView implements ControlInterface {
                 if(mIsPointerOutOfBounds) getControlLayoutParent().onTouch(this, event);
                 mIsPointerOutOfBounds = false;
 
-                if(!triggerToggle()) {
+                if(!triggerToggle() && (isActivated() || mProperties.linkedDrawerId == null)) {
                     sendKeyPresses(false);
                 }
                 break;

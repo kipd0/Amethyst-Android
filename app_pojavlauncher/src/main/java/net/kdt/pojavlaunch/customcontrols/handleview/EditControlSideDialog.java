@@ -29,6 +29,7 @@ import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
 import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlDrawer;
+import net.kdt.pojavlaunch.customcontrols.buttons.ControlSubButton;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleItemSelectedListener;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleSeekBarListener;
@@ -160,8 +161,7 @@ public class EditControlSideDialog extends SideDialogView {
         mOrientationTextView.setVisibility(GONE);
         mOrientationSpinner.setVisibility(GONE);
         mDrawerSpinner.setOnItemSelectedListener(null);
-        mDrawerSpinner.setVisibility(GONE);
-        mDrawerLabel.setVisibility(GONE);
+        loadDrawerChoices(data);
         mForwardLockSwitch.setVisibility(GONE);
         mAbsoluteTrackingSwitch.setVisibility(GONE);
 
@@ -244,24 +244,29 @@ public class EditControlSideDialog extends SideDialogView {
 
         mAbsoluteTrackingSwitch.setVisibility(VISIBLE);
         mAbsoluteTrackingSwitch.setChecked(data.absolute);
-        loadDrawerChoices(data);
     }
 
-    private void loadDrawerChoices(ControlJoystickData data) {
-        ControlInterface joystick = mCurrentlyEditedButton;
-        List<ControlDrawerData> drawers = new ArrayList<>(
-                joystick.getControlLayoutParent().getLayout().mDrawerDataList);
+    private void loadDrawerChoices(ControlData data) {
+        ControlInterface control = mCurrentlyEditedButton;
+        List<ControlDrawerData> all = control.getControlLayoutParent().getLayout().mDrawerDataList;
+        List<ControlDrawerData> drawers = new ArrayList<>();
+        ControlDrawerData self = control instanceof ControlDrawer ? ((ControlDrawer) control).drawerData : null;
+        ControlSubButton child = control instanceof ControlSubButton ? (ControlSubButton) control : null;
         ArrayAdapter<String> choices = new ArrayAdapter<>(mDialogContent.getContext(),
                 android.R.layout.simple_spinner_item);
         choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         choices.add(mDialogContent.getContext().getString(R.string.customctrl_no_drawer));
         int selected = 0;
-        for (int i = 0; i < drawers.size(); i++) {
-            ControlDrawerData drawer = drawers.get(i);
+        for (int i = 0; i < all.size(); i++) {
+            ControlDrawerData drawer = all.get(i);
+            if (self != null && !self.canLinkTo(drawer, all)) continue;
+            drawers.add(drawer);
             // The number distinguishes drawers with the same display name.
             choices.add((i + 1) + ". " + drawer.properties.name);
-            if (data.linkedDrawerId != null && data.linkedDrawerId.equals(drawer.drawerId)) {
-                selected = i + 1;
+            if (child != null && child.parentDrawer != null
+                    ? child.parentDrawer.drawerData == drawer
+                    : data.linkedDrawerId != null && data.linkedDrawerId.equals(drawer.drawerId)) {
+                selected = drawers.size();
             }
         }
         mDrawerLabel.setVisibility(VISIBLE);
@@ -269,13 +274,29 @@ public class EditControlSideDialog extends SideDialogView {
         mDrawerSpinner.setAdapter(choices);
         mDrawerSpinner.setSelection(selected, false);
         mDrawerSpinner.setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
-            if (mCurrentlyEditedButton != joystick || parent.getAdapter() != choices
+            if (mCurrentlyEditedButton != control || parent.getAdapter() != choices
                     || position != parent.getSelectedItemPosition() || position < 0
-                    || joystick.getControlLayoutParent() == null) return;
-            String link = position == 0 ? null : drawers.get(position - 1).ensureDrawerId();
-            if (java.util.Objects.equals(data.linkedDrawerId, link)) return;
-            data.linkedDrawerId = link;
-            joystick.getControlLayoutParent().setModified(true);
+                    || control.getControlLayoutParent() == null) return;
+            ControlDrawerData target = position == 0 ? null : drawers.get(position - 1);
+            if (target != null && !all.contains(target)) return;
+            if (child != null && child.parentDrawer != null) {
+                if (target == child.parentDrawer.drawerData) return;
+                child.detachFromDrawer();
+                mSizeTextview.setVisibility(VISIBLE);
+                mSizeXTextView.setVisibility(VISIBLE);
+                mWidthEditText.setVisibility(VISIBLE);
+                mHeightEditText.setVisibility(VISIBLE);
+                mVisibilityTextView.setVisibility(VISIBLE);
+                mDisplayInMenuCheckbox.setVisibility(VISIBLE);
+                mDisplayInGameCheckbox.setVisibility(VISIBLE);
+            } else if (target == null && data.linkedDrawerId == null) {
+                return;
+            } else if (target != null && data.linkedDrawerId != null
+                    && data.linkedDrawerId.equals(target.drawerId)) {
+                return;
+            }
+            data.linkedDrawerId = target == null ? null : target.ensureDrawerId();
+            control.getControlLayoutParent().setModified(true);
         });
     }
 

@@ -81,11 +81,6 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
         });
     }
 
-    boolean isLinkedTo(ControlDrawer drawer) {
-        String id = mControlData.linkedDrawerId;
-        return id != null && id.equals(drawer.drawerData.drawerId);
-    }
-
     @Override
     public void setVisible(boolean visible) {
         mRequestedVisible = visible;
@@ -95,20 +90,8 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
     public void refreshVisibility() {
         ControlLayout layout = getControlLayoutParent();
         if (layout == null) return;
-        boolean visible = mRequestedVisible;
-        if (layout.getModifiable()) {
-            visible = true;
-        } else if (visible && mControlData.linkedDrawerId != null) {
-            // Missing drawers leave the joystick usable, as in an older layout.
-            for (ControlInterface control : layout.getButtonChildren()) {
-                if (!(control instanceof ControlDrawer)) continue;
-                ControlDrawer drawer = (ControlDrawer) control;
-                if (isLinkedTo(drawer)) {
-                    visible = drawer.areButtonsVisible && drawer.getVisibility() == VISIBLE;
-                    break;
-                }
-            }
-        }
+        boolean visible = layout.getModifiable()
+                || (mRequestedVisible && layout.isDrawerOpen(mControlData.linkedDrawerId));
         setVisibility(visible ? VISIBLE : GONE);
         if (!visible) {
             // Closing a drawer mid-gesture must not leave movement keys held.

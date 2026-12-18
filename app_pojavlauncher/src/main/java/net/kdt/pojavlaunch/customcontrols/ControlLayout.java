@@ -194,10 +194,8 @@ public class ControlLayout extends FrameLayout {
 
 		setModified(sanitizedModified);
 		mButtons = null;
-		// Joysticks are inflated before drawers, so resolve visibility only now.
-		for (ControlInterface control : getButtonChildren()) {
-			if (control instanceof ControlJoystick) ((ControlJoystick) control).refreshVisibility();
-		}
+		// Resolve links after every drawer exists, regardless of inflation order.
+		refreshLinkedControls();
 	} // loadLayout
 
 	//CONTROL BUTTON
@@ -320,6 +318,34 @@ public class ControlLayout extends FrameLayout {
 		return mLayout;
 	}
 
+	public boolean isDrawerOpen(String id) {
+		if (id == null) return true;
+		// Bound the walk for hand-edited files with circular links.
+		List<ControlInterface> controls = getButtonChildren();
+		for (int depth = 0; depth < controls.size(); depth++) {
+			ControlDrawer parent = null;
+			for (ControlInterface control : controls) {
+				if (control instanceof ControlDrawer && id.equals(((ControlDrawer) control).drawerData.drawerId)) {
+					parent = (ControlDrawer) control;
+					break;
+				}
+			}
+			if (parent == null) return true;
+			if (!parent.isExpanded()) return false;
+			id = parent.getProperties().linkedDrawerId;
+			if (id == null) return true;
+		}
+		return false;
+	}
+
+	public void refreshLinkedControls() {
+		for (ControlInterface control : getButtonChildren()) {
+			if (control.getProperties().linkedDrawerId == null) continue;
+			if (control instanceof ControlButton) ((ControlButton) control).refreshVisibility();
+			else if (control instanceof ControlJoystick) ((ControlJoystick) control).refreshVisibility();
+		}
+	}
+
 	public void setControlVisible(boolean isVisible) {
 		if (mModifiable) return; // Not using on custom controls activity
 
@@ -339,7 +365,8 @@ public class ControlLayout extends FrameLayout {
 		if (leavingEditor) {
 			mButtons = null;
 			for (ControlInterface control : getButtonChildren()) {
-				if (control instanceof ControlJoystick) control.onGrabState(isGrabbing());
+				if (control instanceof ControlJoystick || control.getProperties().linkedDrawerId != null)
+					control.onGrabState(isGrabbing());
 			}
 		}
 		if(isModifiable){
@@ -450,7 +477,8 @@ public class ControlLayout extends FrameLayout {
 		//Optimization pass to avoid looking at all children again
 		if (lastControlButton != null) {
 			System.out.println("last control button check" + ev.getX() + "-" + ev.getY() + "-" + lastControlButton.getControlView().getX() + "-" + lastControlButton.getControlView().getY());
-			if (ev.getX() > lastControlButton.getControlView().getX()
+			if (lastControlButton.getControlView().getVisibility() == VISIBLE
+					&& ev.getX() > lastControlButton.getControlView().getX()
 					&& ev.getX() < lastControlButton.getControlView().getX() + lastControlButton.getControlView().getWidth()
 					&& ev.getY() > lastControlButton.getControlView().getY()
 					&& ev.getY() < lastControlButton.getControlView().getY() + lastControlButton.getControlView().getHeight()) {
@@ -464,7 +492,7 @@ public class ControlLayout extends FrameLayout {
 
 		// Update the state of all swipeable buttons
 		for (ControlInterface button : getButtonChildren()) {
-			if (!button.getProperties().isSwipeable) continue;
+			if (!button.getProperties().isSwipeable || button.getControlView().getVisibility() != VISIBLE) continue;
 
 			if (ev.getX() > button.getControlView().getX()
 					&& ev.getX() < button.getControlView().getX() + button.getControlView().getWidth()

@@ -19,6 +19,24 @@ public class ControlDrawerData {
     // Assigned only on first link. A copied drawer must get its own identity.
     public String drawerId;
 
+    // Walk toward the root, excluding self, descendants and malformed cycles.
+    public boolean canLinkTo(ControlDrawerData candidate, java.util.List<ControlDrawerData> drawers) {
+        for (int i = 0; i < drawers.size(); i++) {
+            if (candidate == this) return false;
+            String id = candidate.properties.linkedDrawerId;
+            if (id == null) return true;
+            candidate = null;
+            for (ControlDrawerData drawer : drawers) {
+                if (id.equals(drawer.drawerId)) {
+                    candidate = drawer;
+                    break;
+                }
+            }
+            if (candidate == null) return true;
+        }
+        return false;
+    }
+
     public String ensureDrawerId() {
         if (drawerId == null) drawerId = java.util.UUID.randomUUID().toString();
         return drawerId;

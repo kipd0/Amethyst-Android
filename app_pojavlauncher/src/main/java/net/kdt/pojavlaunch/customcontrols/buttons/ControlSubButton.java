@@ -12,7 +12,18 @@ import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
 @SuppressLint("ViewConstructor")
 public class ControlSubButton extends ControlButton {
 
-    public final ControlDrawer parentDrawer;
+    public ControlDrawer parentDrawer;
+
+    // Keep this view and the editor selection alive when moving a legacy drawer child.
+    public void detachFromDrawer() {
+        if (parentDrawer == null) return;
+        ControlDrawer old = parentDrawer;
+        parentDrawer = null;
+        old.drawerData.buttonProperties.remove(mProperties);
+        old.buttons.remove(this);
+        old.syncButtons();
+        getControlLayoutParent().getLayout().mControlDataList.add(mProperties);
+    }
 
     public ControlSubButton(ControlLayout layout, ControlData properties, ControlDrawer parentDrawer) {
         super(layout, properties);
@@ -31,13 +42,12 @@ public class ControlSubButton extends ControlButton {
 
     @Override
     public void setVisible(boolean isVisible) {
-        // STUB, visibility handled by the ControlDrawer
-        //setVisibility(isVisible ? VISIBLE : (!mProperties.isHideable && parentDrawer.getVisibility() == GONE) ? VISIBLE : View.GONE);
+        if (parentDrawer == null) super.setVisible(isVisible);
     }
 
     @Override
     public void onGrabState(boolean isGrabbing) {
-        // STUB, visibility lifecycle handled by the ControlDrawer
+        if (parentDrawer == null) super.onGrabState(isGrabbing);
     }
 
     @Override
@@ -52,7 +62,7 @@ public class ControlSubButton extends ControlButton {
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if(!getControlLayoutParent().getModifiable() || parentDrawer.drawerData.orientation == ControlDrawerData.Orientation.FREE){
+        if(!getControlLayoutParent().getModifiable() || parentDrawer == null || parentDrawer.drawerData.orientation == ControlDrawerData.Orientation.FREE){
             return super.onTouchEvent(event);
         }
 
@@ -65,6 +75,10 @@ public class ControlSubButton extends ControlButton {
 
     @Override
     public void cloneButton() {
+        if (parentDrawer == null) {
+            super.cloneButton();
+            return;
+        }
         ControlData cloneData = new ControlData(getProperties());
         cloneData.dynamicX = "0.5 * ${screen_width}";
         cloneData.dynamicY = "0.5 * ${screen_height}";
@@ -73,24 +87,24 @@ public class ControlSubButton extends ControlButton {
 
     @Override
     public void removeButton() {
-        parentDrawer.drawerData.buttonProperties.remove(getProperties());
-        parentDrawer.drawerData.buttonProperties.remove(getProperties());
-        parentDrawer.buttons.remove(this);
-
-        parentDrawer.syncButtons();
-
+        if (parentDrawer != null) {
+            parentDrawer.drawerData.buttonProperties.remove(getProperties());
+            parentDrawer.buttons.remove(this);
+            parentDrawer.syncButtons();
+        }
         super.removeButton();
     }
 
     @Override
     public void snapAndAlign(float x, float y) {
-        if(parentDrawer.drawerData.orientation == ControlDrawerData.Orientation.FREE)
+        if(parentDrawer == null || parentDrawer.drawerData.orientation == ControlDrawerData.Orientation.FREE)
             super.snapAndAlign(x, y);
         // Else the button is forced into place
     }
 
     @Override
     public void loadEditValues(EditControlSideDialog editControlPopup) {
-        editControlPopup.loadSubButtonValues(getProperties(), parentDrawer.drawerData.orientation);
+        if (parentDrawer == null) super.loadEditValues(editControlPopup);
+        else editControlPopup.loadSubButtonValues(getProperties(), parentDrawer.drawerData.orientation);
     }
 }
